@@ -1,0 +1,8 @@
+__pycache__/
+*.py[cod]
+*.raw/
+*.psf/
+*.log
+*.vcd
+.DS_Store
+Thumbs.db
