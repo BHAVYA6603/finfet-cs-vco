@@ -1,0 +1,17 @@
+// Spectre testbench for 3-stage current-starved ring VCO (vco_3stage.va)
+simulator lang=spectre
+global 0
+
+ahdl_include "../veriloga/vco_3stage.va"
+
+parameters vctrl_val=0.9
+Vctrl (vctrl 0) vsource dc=vctrl_val type=dc
+Iosc (vctrl out) vco_3stage VDD=1.8 Cstage=1p GMAX=1m VCTRL_MAX=1.8 VS=0.05
+Cload (out 0) capacitor c=10f
+
+ic n1=0.0 n2=1.8 n3=0.0
+
+tran_test tran stop=100n maxstep=20p
+sweep_vctrl sweep param=vctrl_val start=0.3 stop=1.8 step=0.3 {
+    tran_sweep tran stop=100n maxstep=20p
+}
