@@ -1,0 +1,59 @@
+`include "constants.vams"
+`include "disciplines.vams"
+
+module vco_3stage(vctrl, vout);
+
+input vctrl;
+output vout;
+
+electrical vctrl, vout;
+electrical n1, n2, n3;
+
+parameter real VDD = 1.8;
+parameter real Cstage = 1p;
+parameter real GMAX = 1m;
+parameter real VCTRL_MAX = 1.8;
+parameter real VS = 0.05;
+
+real g;
+real s1, s2, s3;
+real vc;
+
+analog begin
+
+    // Voltage control
+    vc = V(vctrl);
+
+    if (vc < 0)
+        vc = 0;
+    if (vc > VCTRL_MAX)
+        vc = VCTRL_MAX;
+
+    g = GMAX * vc / VCTRL_MAX + 1u;
+
+    // Three inverter stages
+    s1 = 0.5 * (1 + tanh((V(n3)-VDD/2)/VS));
+    s2 = 0.5 * (1 + tanh((V(n1)-VDD/2)/VS));
+    s3 = 0.5 * (1 + tanh((V(n2)-VDD/2)/VS));
+
+    // Stage 1
+    I(n1) <+ Cstage*ddt(V(n1))
+             + g*s1*V(n1)
+             - g*(1-s1)*(VDD-V(n1));
+
+    // Stage 2
+    I(n2) <+ Cstage*ddt(V(n2))
+             + g*s2*V(n2)
+             - g*(1-s2)*(VDD-V(n2));
+
+    // Stage 3
+    I(n3) <+ Cstage*ddt(V(n3))
+             + g*s3*V(n3)
+             - g*(1-s3)*(VDD-V(n3));
+
+    // Output
+    V(vout) <+ V(n3);
+
+end
+
+endmodule
